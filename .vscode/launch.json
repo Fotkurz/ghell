@@ -8,7 +8,7 @@
             "name": "(gdb) Launch",
             "type": "cppdbg",
             "request": "launch",
-            "program": "${workspaceFolder}/ghell.out",
+            "program": "${workspaceFolder}/hashmap.out",
             "args": [],
             "stopAtEntry": false,
             "cwd": "${workspaceFolder}",

@@ -86,3 +86,49 @@ char **ghell_split_line(char *line) {
     tokens[position] = NULL;
     return tokens;
 }
+
+// splits a string into an array of chunk_size chunks
+char **ghell_split_string(char *str, size_t chunk_size, size_t *out_count) {
+    if (chunk_size == 0 || !str || strcmp(str, "") == 0) {
+        out_count = 0;
+        return NULL;
+    }
+
+    size_t len = strlen(str);
+
+    // ceiling division (round to a value above)
+    size_t count = (len + chunk_size -1) / chunk_size;
+
+    if (count == 0) {
+        out_count = 0;
+        return NULL;
+    }
+
+    char **result = malloc(sizeof(char *) * count);
+    if (!result) return NULL;
+
+    for (size_t i = 0; i < count; i++) {
+        size_t start = i * chunk_size;
+        size_t current_len = len - start;
+        if (current_len > chunk_size) {
+            // trim when range is < chunk_size
+            current_len = chunk_size;
+        }
+
+        // +1 for the null terminator '\0'
+        result[i] = malloc(current_len + 1);
+        if (!result[i]) {
+            // Clean up previously allocated memory on failure
+            for (size_t j = 0; j < i; j++) free(result[j]);
+            free(result);
+            return NULL;
+        }
+
+        // copy n bytes from str + start to the result[i]
+        memcpy(result[i], str + start, current_len);
+        result[i][current_len] = '\0';
+    }
+
+    *out_count = count;
+    return result;
+}
